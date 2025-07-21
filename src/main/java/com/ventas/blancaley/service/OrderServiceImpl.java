@@ -10,6 +10,8 @@ import com.ventas.blancaley.repository.OrderRepository;
 import com.ventas.blancaley.repository.ProductRepository;
 import com.ventas.blancaley.repository.UserRepository;
 
+import org.springframework.beans.factory.annotation.Value;
+
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.http.ResponseEntity;
@@ -31,6 +33,9 @@ public class OrderServiceImpl implements OrderService {
         this.productRepository = productRepository;
         this.userRepository = userRepository;
     }
+
+    @Value("${mercadopago.access-token}")
+    private String accessToken;
 
     @Override
     public List<Order> getAllOrders() {
@@ -134,31 +139,32 @@ public class OrderServiceImpl implements OrderService {
             Map<String, Object> data = (Map<String, Object>) payload.get("data");
             String paymentId = data.get("id").toString();
 
-            // Llamado a la API de MP para obtener detalles del pago
-            RestTemplate restTemplate = new RestTemplate();
-            String accessToken = "${mercadopago.access-token}";
-            String url = "https://api.mercadopago.com/v1/payments/" + paymentId + "?access_token=" + accessToken;
+            try {
+                RestTemplate restTemplate = new RestTemplate();
+                String url = "https://api.mercadopago.com/v1/payments/" + paymentId + "?access_token=" + accessToken;
 
-            ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
-            Map<String, Object> paymentInfo = response.getBody();
+                ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+                Map<String, Object> paymentInfo = response.getBody();
 
-            String externalReference = (String) paymentInfo.get("external_reference");
-            String status = (String) paymentInfo.get("status"); // approved, pending, rejected, etc.
+                if (paymentInfo == null) throw new RuntimeException("No se pudo obtener la info del pago desde MP");
 
-            Order order = orderRepository.findById(Long.parseLong(externalReference)).orElseThrow();
+                String externalReference = (String) paymentInfo.get("external_reference");
+                String status = (String) paymentInfo.get("status");
 
-            switch (status) {
-                case "approved":
-                    order.setPaymentStatus(PaymentStatus.COMPLETADO);
-                    break;
-                case "pending":
-                    order.setPaymentStatus(PaymentStatus.PENDIENTE);
-                    break;
-                default:
-                    order.setPaymentStatus(PaymentStatus.FALLIDO);
+                Order order = orderRepository.findById(Long.parseLong(externalReference)).orElseThrow();
+
+                switch (status) {
+                    case "approved" -> order.setPaymentStatus(PaymentStatus.COMPLETADO);
+                    case "pending" -> order.setPaymentStatus(PaymentStatus.PENDIENTE);
+                    default -> order.setPaymentStatus(PaymentStatus.FALLIDO);
+                }
+
+                orderRepository.save(order);
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Error al procesar notificación de pago", e);
             }
-
-            orderRepository.save(order);
         }
     }
 
