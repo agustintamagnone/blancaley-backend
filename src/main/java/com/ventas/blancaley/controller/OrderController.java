@@ -11,9 +11,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-@CrossOrigin(origins = "https://blancaley-frontend.vercel.app")
+@CrossOrigin(origins = {
+        "http://localhost:3000",
+        "https://blancaley-frontend.vercel.app"
+})
 @RestController
 @RequestMapping("/orders")
+
 public class OrderController {
 
     private final OrderService orderService;

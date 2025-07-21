@@ -11,7 +11,11 @@ import java.util.*;
 
 @RestController
 @RequestMapping("/payments")
-@CrossOrigin(origins = "https://blancaley-frontend.vercel.app")
+@CrossOrigin(origins = {
+        "http://localhost:3000",
+        "https://blancaley-frontend.vercel.app"
+})
+
 public class PaymentController {
 
     private final PaymentService paymentService;

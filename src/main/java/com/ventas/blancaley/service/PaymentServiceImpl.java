@@ -29,7 +29,6 @@ public class PaymentServiceImpl implements PaymentService {
     public String createPaymentPreference(PaymentPreferenceRequestDTO dto) {
         MercadoPagoConfig.setAccessToken(accessToken);
 
-        System.out.println("AccessToken: " + accessToken);
         dto.getItems().forEach(item ->
                 System.out.println(item.getProductName() + " - " + item.getQuantity() + " x " + item.getProductPrice())
         );
@@ -44,9 +43,9 @@ public class PaymentServiceImpl implements PaymentService {
 
         PreferenceBackUrlsRequest backUrls =
                 PreferenceBackUrlsRequest.builder()
-                        .success("http://localhost:3000/order-confirmation")
-                        .pending("http://localhost:3000")
-                        .failure("http://localhost:3000/payment-failure")
+                        .success("https://blancaley-frontend.vercel.app/order-confirmation")
+                        .pending("https://blancaley-frontend.vercel.app/")
+                        .failure("https://blancaley-frontend.vercel.app/payment-failure")
                         .build();
 
         System.out.println("BackUrls: " + backUrls.getSuccess());

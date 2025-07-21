@@ -8,7 +8,11 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/cart")
-@CrossOrigin(origins = "https://blancaley-frontend.vercel.app/")
+@CrossOrigin(origins = {
+        "http://localhost:3000",
+        "https://blancaley-frontend.vercel.app"
+})
+
 public class CartController {
 
     @Autowired
