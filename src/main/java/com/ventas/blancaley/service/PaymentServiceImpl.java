@@ -44,7 +44,7 @@ public class PaymentServiceImpl implements PaymentService {
         PreferenceBackUrlsRequest backUrls =
                 PreferenceBackUrlsRequest.builder()
                         .success("https://blancaley-frontend.vercel.app/order-confirmation")
-                        .pending("https://blancaley-frontend.vercel.app/")
+                        .pending("https://blancaley-frontend.vercel.app/payment-pending")
                         .failure("https://blancaley-frontend.vercel.app/payment-failure")
                         .build();
 

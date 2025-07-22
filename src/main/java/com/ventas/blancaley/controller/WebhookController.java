@@ -19,6 +19,7 @@ public class WebhookController {
 
     @PostMapping("/mercadopago")
     public ResponseEntity<Void> recibirWebhook(@RequestBody Map<String, Object> payload) {
+        System.out.println(payload);
         try {
             orderService.procesarNotificacionDePago(payload);
             return ResponseEntity.ok().build();
