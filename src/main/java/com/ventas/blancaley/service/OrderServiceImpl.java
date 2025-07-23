@@ -192,15 +192,15 @@ public class OrderServiceImpl implements OrderService {
                 emailService.sendEmail(userEmail, subject, body);
                 emailService.sendEmail(adminEmail, "Nuevo pedido #" + order.getOrderId() + " [" + status + "]",
                         "Se ha procesado un nuevo pedido con ID #" + order.getOrderId() +
-                                "El estado del pago es: " + status +
+                                "\nEl estado del pago es: " + status +
                                 "\nEl email del Cliente es: " + userEmail +
                                 "\nEl número de teléfono del cliente es: " + order.getPhoneNumber() +
                                 "\nLa dirección de envío del cliente es: \n" +
-                                "Nombre de Calle [" + order.getStreet() + "]" +
-                                "Número de Calle [" + order.getStreetNumber() + "]" +
-                                "Ciudad [" + order.getCity() + "]" +
-                                "Provincia [" + order.getState() + "]" +
-                                "Código Postal [" + order.getZipCode() + "]");
+                                "Nombre de Calle: [" + order.getStreet() + "]\n" +
+                                "Número de Calle: [" + order.getStreetNumber() + "]\n" +
+                                "Ciudad: [" + order.getCity() + "]\n" +
+                                "Provincia: [" + order.getState() + "]\n" +
+                                "Código Postal: [" + order.getZipCode() + "]\n");
 
             } catch (Exception e) {
                 e.printStackTrace();
