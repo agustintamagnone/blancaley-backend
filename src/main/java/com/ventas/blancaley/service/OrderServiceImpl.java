@@ -165,7 +165,7 @@ public class OrderServiceImpl implements OrderService {
                 orderRepository.save(order);
 
                 String userEmail = order.getUserEmail();
-                String adminEmail = "blancaley.tienda@gmail.com"; // O cualquier correo de control
+                String adminEmail = "agustintamagnoneat@gmail.com";
 
                 String subject;
                 String body;
