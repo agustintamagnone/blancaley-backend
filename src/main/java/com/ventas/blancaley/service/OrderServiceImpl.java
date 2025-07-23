@@ -28,10 +28,13 @@ public class OrderServiceImpl implements OrderService {
     private final ProductRepository productRepository;
     private final UserRepository userRepository;
 
-    public OrderServiceImpl(OrderRepository orderRepository, ProductRepository productRepository, UserRepository userRepository) {
+    private final EmailService emailService;
+
+    public OrderServiceImpl(OrderRepository orderRepository, ProductRepository productRepository, UserRepository userRepository, EmailService emailService) {
         this.orderRepository = orderRepository;
         this.productRepository = productRepository;
         this.userRepository = userRepository;
+        this.emailService = emailService;
     }
 
     @Value("${mercadopago.access-token}")
@@ -160,6 +163,30 @@ public class OrderServiceImpl implements OrderService {
                 }
 
                 orderRepository.save(order);
+
+                String userEmail = order.getUserEmail();
+                String adminEmail = "blancaley.tienda@gmail.com"; // O cualquier correo de control
+
+                String subject;
+                String body;
+
+                switch (status) {
+                    case "approved" -> {
+                        subject = "¡Gracias por tu compra en Blancaley!";
+                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " ha sido aprobado. Pronto lo estaremos despachando y nos vamos a comunicar contigo a través de WhatsApp y aquí enviandote los detalles del envío. Gracias por confiar en nosotros.\n\nEquipo Blancaley.";
+                    }
+                    case "pending" -> {
+                        subject = "Pago pendiente - Blancaley";
+                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " está pendiente de pago. Por favor, completá el pago en Pago Fácil / Rapipago para procesarlo y comunicate con nosotros notificandonos para despachar tu pedido.\n\nGracias.\nEquipo Blancaley.";
+                    }
+                    default -> {
+                        subject = "Hubo un problema con tu pago - Blancaley";
+                        body = "Hola " + order.getFirstName() + ",\n\nEl pago de tu pedido #" + order.getOrderId() + " no se pudo procesar.\nPor favor intentá nuevamente o contactanos.\n\nEquipo Blancaley.";
+                    }
+                }
+
+                emailService.sendEmail(userEmail, subject, body);
+                emailService.sendEmail(adminEmail, "Nuevo pedido #" + order.getOrderId() + " [" + status + "]", "Estado: " + status + "\nCliente: " + userEmail);
 
             } catch (Exception e) {
                 e.printStackTrace();
