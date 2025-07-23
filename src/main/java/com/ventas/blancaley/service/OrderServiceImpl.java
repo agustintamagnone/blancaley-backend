@@ -173,20 +173,34 @@ public class OrderServiceImpl implements OrderService {
                 switch (status) {
                     case "approved" -> {
                         subject = "¡Gracias por tu compra en Blancaley!";
-                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " ha sido aprobado. Pronto lo estaremos despachando y nos vamos a comunicar contigo a través de WhatsApp y aquí enviandote los detalles del envío. Gracias por confiar en nosotros.\n\nEquipo Blancaley.";
+                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " ha sido aprobado. Pronto lo estaremos despachando y nos vamos a comunicar contigo a través de WhatsApp, " +
+                                "o a través de este email, enviándote los detalles del envío una vez lo tengamos. " +
+                                "Gracias por confiar en nosotros.\n\nEquipo Blancaley.";
                     }
                     case "pending" -> {
                         subject = "Pago pendiente - Blancaley";
-                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " está pendiente de pago. Por favor, completá el pago en Pago Fácil / Rapipago para procesarlo y comunicate con nosotros notificandonos para despachar tu pedido.\n\nGracias.\nEquipo Blancaley.";
+                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " está pendiente de pago. Por favor, completá el pago en Pago Fácil / Rapipago para procesarlo y comunicate con" +
+                                " nosotros notificandonos para despachar tu pedido.\n\nGracias.\nEquipo Blancaley.";
                     }
                     default -> {
                         subject = "Hubo un problema con tu pago - Blancaley";
-                        body = "Hola " + order.getFirstName() + ",\n\nEl pago de tu pedido #" + order.getOrderId() + " no se pudo procesar.\nPor favor intentá nuevamente o contactanos.\n\nEquipo Blancaley.";
+                        body = "Hola " + order.getFirstName() + ",\n\nEl pago de tu pedido #" + order.getOrderId() + " no se pudo procesar.\nPor favor intentá nuevamente o contactanos." +
+                                "\n\nEquipo Blancaley.";
                     }
                 }
 
                 emailService.sendEmail(userEmail, subject, body);
-                emailService.sendEmail(adminEmail, "Nuevo pedido #" + order.getOrderId() + " [" + status + "]", "Estado: " + status + "\nCliente: " + userEmail);
+                emailService.sendEmail(adminEmail, "Nuevo pedido #" + order.getOrderId() + " [" + status + "]",
+                        "Se ha procesado un nuevo pedido con ID #" + order.getOrderId() +
+                                "El estado del pago es: " + status +
+                                "\nEl email del Cliente es: " + userEmail +
+                                "\nEl número de teléfono del cliente es: " + order.getPhoneNumber() +
+                                "\nLa dirección de envío del cliente es: \n" +
+                                "Nombre de Calle [" + order.getStreet() + "]" +
+                                "Número de Calle [" + order.getStreetNumber() + "]" +
+                                "Ciudad [" + order.getCity() + "]" +
+                                "Provincia [" + order.getState() + "]" +
+                                "Código Postal [" + order.getZipCode() + "]");
 
             } catch (Exception e) {
                 e.printStackTrace();
