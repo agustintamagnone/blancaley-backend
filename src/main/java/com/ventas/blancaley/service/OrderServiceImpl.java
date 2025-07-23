@@ -192,6 +192,7 @@ public class OrderServiceImpl implements OrderService {
                 emailService.sendEmail(userEmail, subject, body);
                 emailService.sendEmail(adminEmail, "Nuevo pedido #" + order.getOrderId() + " [" + status + "]",
                         "Se ha procesado un nuevo pedido con ID #" + order.getOrderId() +
+                                "\n El ID de Transacción de Mercado Pago es: [" + paymentId + "]" +
                                 "\nEl estado del pago es: " + status +
                                 "\nEl email del Cliente es: " + userEmail +
                                 "\nEl número de teléfono del cliente es: " + order.getPhoneNumber() +
