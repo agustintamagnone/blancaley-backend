@@ -52,8 +52,9 @@ public class PaymentServiceImpl implements PaymentService {
 
         PreferenceRequest request = PreferenceRequest.builder()
                 .items(items)
+                .externalReference(String.valueOf(dto.getOrderId()))
                 .backUrls(backUrls)
-//                .autoReturn("approved")
+                .autoReturn("approved")
                 .build();
 
         try {
