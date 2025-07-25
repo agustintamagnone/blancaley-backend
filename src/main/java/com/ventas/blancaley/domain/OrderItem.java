@@ -12,6 +12,8 @@ public class OrderItem {
     private Long orderItemId;
     private Long productId;
     private Integer quantity;
+    private String productName;
+    private Double productPrice;
 
     @ManyToOne
     @JoinColumn(name = "order_id")
@@ -48,5 +50,21 @@ public class OrderItem {
 
     public void setOrder(Order order) {
         this.order = order;
+    }
+
+    public String getProductName() {
+        return productName;
+    }
+
+    public void setProductName(String productName) {
+        this.productName = productName;
+    }
+
+    public Double getProductPrice() {
+        return productPrice;
+    }
+
+    public void setProductPrice(Double productPrice) {
+        this.productPrice = productPrice;
     }
 }
