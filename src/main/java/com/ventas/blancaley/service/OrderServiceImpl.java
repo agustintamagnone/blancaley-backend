@@ -116,6 +116,8 @@ public class OrderServiceImpl implements OrderService {
 
             OrderItem item = new OrderItem();
             item.setProductId(product.getProductId());
+            item.setProductName(product.getProductName());
+            item.setProductPrice(product.getProductPrice());
             item.setQuantity(itemDto.getQuantity());
             item.setOrder(order);
             return item;
