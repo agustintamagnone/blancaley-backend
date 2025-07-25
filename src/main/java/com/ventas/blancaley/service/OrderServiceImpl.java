@@ -138,76 +138,46 @@ public class OrderServiceImpl implements OrderService {
     public void procesarNotificacionDePago(Map<String, Object> payload) {
         String tipo = (String) payload.get("type");
 
-        if ("payment".equals(tipo)) {
+        if (!"payment".equals(tipo)) return;
+
+        try {
             Map<String, Object> data = (Map<String, Object>) payload.get("data");
             String paymentId = data.get("id").toString();
 
-            try {
-                RestTemplate restTemplate = new RestTemplate();
-                String url = "https://api.mercadopago.com/v1/payments/" + paymentId + "?access_token=" + accessToken;
+            // Consultar a Mercado Pago para obtener información detallada del pago
+            RestTemplate restTemplate = new RestTemplate();
+            String url = "https://api.mercadopago.com/v1/payments/" + paymentId + "?access_token=" + accessToken;
 
-                ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
-                Map<String, Object> paymentInfo = response.getBody();
+            ResponseEntity<Map> response = restTemplate.getForEntity(url, Map.class);
+            Map<String, Object> paymentInfo = response.getBody();
 
-                if (paymentInfo == null) throw new RuntimeException("No se pudo obtener la info del pago desde MP");
-
-                String externalReference = (String) paymentInfo.get("external_reference");
-                String status = (String) paymentInfo.get("status");
-
-                Order order = orderRepository.findById(Long.parseLong(externalReference)).orElseThrow();
-
-                switch (status) {
-                    case "approved" -> order.setPaymentStatus(PaymentStatus.COMPLETADO);
-                    case "pending" -> order.setPaymentStatus(PaymentStatus.PENDIENTE);
-                    default -> order.setPaymentStatus(PaymentStatus.FALLIDO);
-                }
-
-                orderRepository.save(order);
-
-                String userEmail = order.getUserEmail();
-                String adminEmail = "agustintamagnoneat@gmail.com";
-
-                String subject;
-                String body;
-
-                switch (status) {
-                    case "approved" -> {
-                        subject = "¡Gracias por tu compra en Blancaley!";
-                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " ha sido aprobado. Pronto lo estaremos despachando y nos vamos a comunicar contigo a través de WhatsApp, " +
-                                "o a través de este email, enviándote los detalles del envío una vez lo tengamos. " +
-                                "Gracias por confiar en nosotros.\n\nEquipo Blancaley.";
-                    }
-                    case "pending" -> {
-                        subject = "Pago pendiente - Blancaley";
-                        body = "Hola " + order.getFirstName() + ",\n\nTu pedido #" + order.getOrderId() + " está pendiente de pago. Por favor, completá el pago en Pago Fácil / Rapipago para procesarlo y comunicate con" +
-                                " nosotros notificandonos para despachar tu pedido.\n\nGracias.\nEquipo Blancaley.";
-                    }
-                    default -> {
-                        subject = "Hubo un problema con tu pago - Blancaley";
-                        body = "Hola " + order.getFirstName() + ",\n\nEl pago de tu pedido #" + order.getOrderId() + " no se pudo procesar.\nPor favor intentá nuevamente o contactanos." +
-                                "\n\nEquipo Blancaley.";
-                    }
-                }
-
-                emailService.sendEmail(userEmail, subject, body);
-                emailService.sendEmail(adminEmail, "Nuevo pedido #" + order.getOrderId() + " [" + status + "]",
-                        "Se ha procesado un nuevo pedido con ID #" + order.getOrderId() +
-                                "\n El ID de Transacción de Mercado Pago es: [" + paymentId + "]" +
-                                "\nEl estado del pago es: " + status +
-                                "\nEl email del Cliente es: " + userEmail +
-                                "\nEl número de teléfono del cliente es: " + order.getPhoneNumber() +
-                                "\nLa dirección de envío del cliente es: \n" +
-                                "Nombre de Calle: [" + order.getStreet() + "]\n" +
-                                "Número de Calle: [" + order.getStreetNumber() + "]\n" +
-                                "Ciudad: [" + order.getCity() + "]\n" +
-                                "Provincia: [" + order.getState() + "]\n" +
-                                "Código Postal: [" + order.getZipCode() + "]\n");
-
-            } catch (Exception e) {
-                e.printStackTrace();
-                throw new RuntimeException("Error al procesar notificación de pago", e);
+            if (paymentInfo == null) {
+                throw new RuntimeException("No se pudo obtener la información del pago desde Mercado Pago.");
             }
+
+            String externalReference = (String) paymentInfo.get("external_reference");
+            String status = (String) paymentInfo.get("status"); // approved, pending, rejected, etc.
+
+            // Buscar orden en base de datos
+            Order order = orderRepository.findById(Long.parseLong(externalReference))
+                    .orElseThrow(() -> new RuntimeException("No se encontró la orden con ID: " + externalReference));
+
+            // Mapear status de MP al enum interno
+            switch (status) {
+                case "approved" -> order.setPaymentStatus(PaymentStatus.COMPLETADO);
+                case "pending" -> order.setPaymentStatus(PaymentStatus.PENDIENTE);
+                default -> order.setPaymentStatus(PaymentStatus.FALLIDO);
+            }
+
+            orderRepository.save(order);
+
+            // Enviar emails al cliente y al admin con logo y diseño HTML
+            emailService.sendHtmlEmailCliente(order, status);
+            emailService.sendHtmlEmailAdmin(order, paymentId);
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("Error al procesar notificación de pago", e);
         }
     }
-
 }
