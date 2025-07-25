@@ -197,7 +197,7 @@ public class EmailService {
                 <!-- Línea de progreso -->
                 <div style="margin: 30px 0; text-align: center;">
                   <p style="font-size: 14px;">📦 Estado del pedido:</p>
-                  <p style="font-size: 18px;">🟢 Pedido registrado → 🔴 Pago fallido → ⚪ En preparación</p>
+                  <p style="font-size: 18px;">🟢 Pedido registrado → 🔴 Pago fallido → ⚪ Contactanos para ayudarte</p>
                 </div>
 
                 %s
