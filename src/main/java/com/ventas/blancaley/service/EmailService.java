@@ -131,7 +131,7 @@ public class EmailService {
                 <p style="margin-top: 30px;">Gracias por confiar en <strong>Blancaley Pinturas</strong>.</p>
               </div>
 
-              <div style="background-color: #fafafa; padding: 15px 30px; text-align: center; font-size: 12px; color: #777;">
+              <div style="background-color: #fafafa; padding: 15px 30px; text-align: center; font-size: 16px; color: #777;">
                 Te notificaremos por WhatsApp o correo cuando tu pedido sea despachado.
               </div>
             </div>
@@ -164,7 +164,7 @@ public class EmailService {
                 %s
 
                 <div style="text-align: center; margin-top: 30px;">
-                  <a href="https://wa.me/5493512345678" style="display: inline-block; background-color: #f9a825; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+                  <a href="https://wa.me/5493547504126" style="display: inline-block; background-color: #f9a825; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
                     Contactar por WhatsApp
                   </a>
                 </div>
@@ -203,7 +203,7 @@ public class EmailService {
                 %s
 
                 <div style="text-align: center; margin-top: 30px;">
-                  <a href="https://wa.me/5493512345678" style="display: inline-block; background-color: #d32f2f; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
+                  <a href="https://wa.me/5493547504126" style="display: inline-block; background-color: #d32f2f; color: white; padding: 10px 20px; border-radius: 6px; text-decoration: none; font-weight: bold;">
                     Contactar por WhatsApp
                   </a>
                 </div>
