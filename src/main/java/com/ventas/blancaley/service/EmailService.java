@@ -278,7 +278,7 @@ public class EmailService {
                 generarResumenPedidoHtml(order.getItems())
         );
 
-        sendHtmlEmailWithLogo("agustintamagnoneat@gmail.com", subject, htmlBody);
+        sendHtmlEmailWithLogo("pinturasblancaley@gmail.com", subject, htmlBody);
     }
 
 }
