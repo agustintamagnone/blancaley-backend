@@ -15,7 +15,8 @@ import java.util.Map;
 
 @CrossOrigin(origins = {
         "http://localhost:3000",
-        "https://blancaley-frontend.vercel.app"
+        "https://blancaley-frontend.vercel.app",
+        "https://blancaleypinturas.com.ar/"
 })
 @RestController
 @RequestMapping("/orders")

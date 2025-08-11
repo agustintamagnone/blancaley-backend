@@ -8,7 +8,8 @@ import org.springframework.web.bind.annotation.*;
 
 @CrossOrigin(origins = {
         "http://localhost:3000",
-        "https://blancaley-frontend.vercel.app"
+        "https://blancaley-frontend.vercel.app",
+        "https://blancaleypinturas.com.ar/"
 })
 @RestController
 @RequestMapping("/products")

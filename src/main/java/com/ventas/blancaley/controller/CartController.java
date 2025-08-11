@@ -10,7 +10,8 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/cart")
 @CrossOrigin(origins = {
         "http://localhost:3000",
-        "https://blancaley-frontend.vercel.app"
+        "https://blancaley-frontend.vercel.app",
+        "https://blancaleypinturas.com.ar/"
 })
 
 public class CartController {
