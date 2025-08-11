@@ -14,10 +14,16 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("https://blancaleypinturas.com.ar", "https://blancaley-frontend.vercel.app", "https://www.blancaleypinturas.com.ar")
-                        .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
+                        .allowedOrigins(
+                                "https://blancaleypinturas.com.ar",
+                                "https://www.blancaleypinturas.com.ar",
+                                "https://blancaley-frontend.vercel.app"
+                        )
+                        .allowedMethods("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
-                        .allowCredentials(true);
+                        .exposedHeaders("Location")
+                        .allowCredentials(true)
+                        .maxAge(3600);
             }
         };
     }
