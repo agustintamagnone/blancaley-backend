@@ -14,7 +14,7 @@ public class CorsConfig {
             @Override
             public void addCorsMappings(CorsRegistry registry) {
                 registry.addMapping("/**")
-                        .allowedOrigins("https://blancaleypinturas.com.ar", "https://blancaley-frontend.vercel.app")
+                        .allowedOrigins("https://blancaleypinturas.com.ar", "https://blancaley-frontend.vercel.app", "https://www.blancaleypinturas.com.ar")
                         .allowedMethods("GET", "POST", "PUT", "DELETE", "OPTIONS")
                         .allowedHeaders("*")
                         .allowCredentials(true);
