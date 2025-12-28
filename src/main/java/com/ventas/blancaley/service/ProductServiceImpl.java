@@ -25,9 +25,12 @@ public class ProductServiceImpl implements ProductService {
     @Override
     public List<Product> getAllProducts() {
         List<Product> allProducts = new ArrayList<>();
-        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.PINTURA));
-        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.MASILLA));
-        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.MEMBRANA_LIQUIDA));
+        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.LATEX));
+        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.COLOR));
+        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.SUPERFICIE));
+        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.IMPERMEABILIZANTE));
+        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.TEXTURIZADO));
+        allProducts.addAll(productRepository.findByProductCategoryOrderByProductOrderAsc(ProductCategory.LINEA_VIAL));
         return allProducts;
     }
     @Override

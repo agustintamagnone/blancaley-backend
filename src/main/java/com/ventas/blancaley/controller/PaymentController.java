@@ -33,7 +33,6 @@ public class PaymentController {
             response.put("initPoint", initPoint);
             return ResponseEntity.ok(response);
         } catch (Exception e) {
-            e.printStackTrace();
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("Error al generar la preferencia de pago");
         }
     }
