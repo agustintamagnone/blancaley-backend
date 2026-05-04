@@ -23,6 +23,7 @@ public class CorsConfig {
                 "https://blancaleypinturas.com.ar",
                 "https://www.blancaleypinturas.com.ar",
                 "https://blancaley-frontend.vercel.app",
+                "https://blancaley-frontend-git-develop-agustintamagnones-projects.vercel.app/",
                 "http://localhost:3000"
         ));
 
