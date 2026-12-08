@@ -32,3 +32,11 @@ build/
 ### VS Code ###
 .vscode/
 railway-blancaley.dump
+
+### Terraform ###
+.terraform/
+*.tfstate
+*.tfstate.*
+terraform.tfvars
+crash.log
+tfplan

@@ -1,0 +1,129 @@
+# The Blancaley API on Kubernetes (AKS): namespace, settings, the pods (Deployment),
+# a public address (Service) and autoscaling (HPA).
+# Same Docker image that CI publishes and Railway runs.
+#
+# Apply (create the two Secrets first, see secret.yaml.example):
+#   kubectl apply -f k8s/api.yaml
+
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: blancaley
+---
+# Non-secret settings, injected as environment variables
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: api-config
+  namespace: blancaley
+data:
+  SPRING_PROFILES_ACTIVE: prod # cloud settings: SSL to the database, no SQL logs
+  DB_PORT: "5432"
+  CORS_ALLOWED_ORIGINS: https://blancaley-local.vercel.app,http://localhost:3000
+  FRONTEND_URL: https://blancaley-local.vercel.app
+  MANAGEMENT_HEALTH_MAIL_ENABLED: "false" # no mail credentials in this environment
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=75 # let the JVM size its heap from the container limit
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: api
+  namespace: blancaley
+spec:
+  # No "replicas": the HorizontalPodAutoscaler below decides how many pods run (2 to 4)
+  selector:
+    matchLabels:
+      app: api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0 # never drop below the current number of ready pods during an update
+      maxSurge: 1 # start one new pod, wait until it is ready, then stop an old one
+  template:
+    metadata:
+      labels:
+        app: api
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull # the image in ghcr.io is private
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001 # the non-root user created in the Dockerfile
+      containers:
+        - name: api
+          image: ghcr.io/agustintamagnone/blancaley-backend:develop
+          imagePullPolicy: Always # :develop moves with every push, always fetch the latest
+          ports:
+            - name: http
+              containerPort: 8080
+          envFrom:
+            - configMapRef:
+                name: api-config
+            - secretRef:
+                name: api-secrets # DB_HOST, DB_NAME, DB_USERNAME, DB_PASSWORD, MERCADOPAGO_ACCESS_TOKEN
+
+          # Spring Boot needs a few seconds to start; liveness/readiness wait until this passes
+          startupProbe:
+            httpGet:
+              path: /blancaley/api/actuator/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 30 # up to 150 s
+          # "Is the process alive?" Fails 3 times → the container is restarted
+          livenessProbe:
+            httpGet:
+              path: /blancaley/api/actuator/health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          # "Should this pod get traffic?" Fails → the Service stops sending requests to it
+          readinessProbe:
+            httpGet:
+              path: /blancaley/api/actuator/health
+              port: http
+            periodSeconds: 5
+            failureThreshold: 2
+
+          # requests: reserved on the node; limits: the container is stopped above this memory
+          resources:
+            requests:
+              cpu: 250m
+              memory: 512Mi
+            limits:
+              memory: 768Mi
+---
+# Public, stable address in front of the pods (Azure creates a load balancer with a public IP)
+apiVersion: v1
+kind: Service
+metadata:
+  name: api
+  namespace: blancaley
+spec:
+  type: LoadBalancer
+  selector:
+    app: api
+  ports:
+    - name: http
+      port: 80
+      targetPort: http
+---
+# Adds pods when average CPU goes above 70% of the request, removes them when it drops
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: api
+  namespace: blancaley
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: api
+  minReplicas: 2
+  maxReplicas: 4
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 70

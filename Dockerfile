@@ -14,9 +14,9 @@ FROM eclipse-temurin:17-jre
 WORKDIR /app
 
 # Run as a non-root user
-RUN groupadd --system app && useradd --system --gid app app
+RUN groupadd --system --gid 10001 app && useradd --system --uid 10001 --gid app app
 COPY --from=build /app/target/*.jar app.jar
-USER app
+USER 10001
 
 # The app reads PORT (defaults to 8080); Railway and Kubernetes set it as needed
 ENV PORT=8080
