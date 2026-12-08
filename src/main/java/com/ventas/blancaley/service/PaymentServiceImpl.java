@@ -25,6 +25,10 @@ public class PaymentServiceImpl implements PaymentService {
     @Value("${mercadopago.access-token}")
     private String accessToken;
 
+    // Where Mercado Pago sends the buyer back after paying (FRONTEND_URL per environment)
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
+
     @Override
     public String createPaymentPreference(PaymentPreferenceRequestDTO dto) {
         MercadoPagoConfig.setAccessToken(accessToken);
@@ -43,9 +47,9 @@ public class PaymentServiceImpl implements PaymentService {
 
         PreferenceBackUrlsRequest backUrls =
                 PreferenceBackUrlsRequest.builder()
-                        .success("https://blancaley-frontend.vercel.app/order-confirmation")
-                        .pending("https://blancaley-frontend.vercel.app/payment-pending")
-                        .failure("https://blancaley-frontend.vercel.app/payment-failure")
+                        .success(frontendUrl + "/order-confirmation")
+                        .pending(frontendUrl + "/payment-pending")
+                        .failure(frontendUrl + "/payment-failure")
                         .build();
 
         System.out.println("BackUrls: " + backUrls.getSuccess());
