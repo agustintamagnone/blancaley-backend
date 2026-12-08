@@ -1,3 +1,9 @@
+# Local stack: Postgres + API + frontend.
+# Expects the frontend repo next to this one (../blancaley-frontend).
+# Run: docker compose up --build   →   web http://localhost:3000, API http://localhost:8080/blancaley/api
+# The credentials below are only for the local database, never used in the cloud.
+name: blancaley
+
 services:
   postgres:
     image: postgres:15
@@ -16,6 +22,36 @@ services:
       interval: 5s
       timeout: 5s
       retries: 5
+
+  api:
+    build: .
+    image: blancaley-api:local
+    container_name: blancaley-api
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/blancaley_dev_db
+      SPRING_DATASOURCE_USERNAME: admin
+      SPRING_DATASOURCE_PASSWORD: admin123
+      CORS_ALLOWED_ORIGINS: http://localhost:3000
+      MANAGEMENT_HEALTH_MAIL_ENABLED: "false"
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-LOCAL-DUMMY-TOKEN}
+
+  web:
+    build:
+      context: ../blancaley-frontend
+      args:
+        # The browser calls the API, so this is the host's address, not the container's
+        NEXT_PUBLIC_API_URL: http://localhost:8080/blancaley/api
+    image: blancaley-web:local
+    container_name: blancaley-web
+    depends_on:
+      - api
+    ports:
+      - "3000:3000"
 
 volumes:
   postgres-data:

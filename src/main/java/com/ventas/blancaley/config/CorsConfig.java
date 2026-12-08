@@ -1,5 +1,6 @@
 package com.ventas.blancaley.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.Ordered;
@@ -14,19 +15,19 @@ import java.util.List;
 @Configuration
 public class CorsConfig {
 
+    @Value("${app.cors.allowed-origins}")
+    private List<String> allowedOrigins;
+
     @Bean
     public FilterRegistrationBean<CorsFilter> corsFilter() {
         CorsConfiguration cfg = new CorsConfiguration();
 
-        // 🔒 Lista explícita de orígenes permitidos
-        cfg.setAllowedOrigins(List.of(
-                "https://blancaleypinturas.com.ar",
-                "https://www.blancaleypinturas.com.ar",
-                "https://blancaley-frontend.vercel.app",
-                "https://blancaley-frontend-git-develop-agustintamagnones-projects.vercel.app/",
-                "https://blancaley-local.vercel.app/",
-                "http://localhost:3000"
-        ));
+        // 🔒 Lista explícita de orígenes permitidos (configurable con CORS_ALLOWED_ORIGINS)
+        cfg.setAllowedOrigins(allowedOrigins.stream()
+                .map(String::trim)
+                .filter(o -> !o.isEmpty())
+                .map(o -> o.endsWith("/") ? o.substring(0, o.length() - 1) : o)
+                .toList());
 
         cfg.setAllowedMethods(List.of("GET","POST","PUT","PATCH","DELETE","OPTIONS"));
         cfg.setAllowedHeaders(List.of("*"));
