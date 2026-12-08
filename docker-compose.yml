@@ -46,6 +46,8 @@ services:
       args:
         # The browser calls the API, so this is the host's address, not the container's
         NEXT_PUBLIC_API_URL: http://localhost:8080/blancaley/api
+        # Production hides the product list; show it locally
+        NEXT_PUBLIC_SHOW_PRODUCTS: "true"
     image: blancaley-web:local
     container_name: blancaley-web
     depends_on:
